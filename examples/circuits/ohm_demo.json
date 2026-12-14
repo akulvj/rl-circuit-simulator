@@ -1,0 +1,8 @@
+{
+  "name": "ohm-demo",
+  "circuit": {
+    "type": "ohm",
+    "voltage_v": 9.0,
+    "resistance_ohm": 100.0
+  }
+}
