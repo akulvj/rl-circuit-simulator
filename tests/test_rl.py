@@ -100,3 +100,25 @@ def test_invalid_inductance_rejected():
         simulate_euler(V, R, 0, 0.001, 1e-5)
     with pytest.raises(ValueError):
         simulate_euler(V, R, -L, 0.001, 1e-5)
+
+
+def test_euler_never_steps_past_duration():
+    # 0.005 is not a multiple of 0.0003: rounding the step count up would
+    # end the simulation at 0.0051 s — it must stop at or before 0.005 s.
+    times, currents = simulate_euler(V, R, L, 0.005, 0.0003)
+    assert times[-1] <= 0.005
+    assert times[-1] == pytest.approx(0.0048)   # 16 × 0.0003
+    assert len(times) == len(currents) == 17    # floor(0.005 / 0.0003) + 1
+
+
+def test_euler_multiple_of_step_ends_at_duration():
+    # duration/step is a whole number up to floating-point error
+    # (0.3/0.1 == 2.9999999999999996, 0.7/0.1 == 6.999999999999999):
+    # the simulation must still end at duration, not one step short.
+    times, currents = simulate_euler(V, R, L, 0.3, 0.1)
+    assert times[-1] == pytest.approx(0.3)
+    assert len(times) == len(currents) == 4     # 3 steps + initial point
+
+    times, currents = simulate_euler(V, R, L, 0.7, 0.1)
+    assert times[-1] == pytest.approx(0.7)
+    assert len(times) == len(currents) == 8     # 7 steps + initial point

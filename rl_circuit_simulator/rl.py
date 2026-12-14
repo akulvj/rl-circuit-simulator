@@ -87,11 +87,18 @@ def simulate_euler(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Numerically integrate the RL circuit with Euler's method.
 
-    Steps forward in time from ``initial_current`` for ``duration`` seconds
-    using increments of ``step`` seconds.
+    Steps forward in time from ``initial_current`` for at most ``duration``
+    seconds using increments of ``step`` seconds. The number of steps is
+    ``duration / step`` rounded *down*, plus one more when that lands on
+    ``duration`` within floating-point rounding error — so a ``duration``
+    that is a multiple of ``step`` ends exactly at ``duration``, while a
+    non-multiple stops just short of it (e.g. 0.005 s with a 0.0003 s step
+    ends at 0.0048 s, never at 0.0051 s).
 
     Returns:
-        ``(times, currents)`` — numpy arrays of length ``duration/step + 1``.
+        ``(times, currents)`` — numpy arrays of length ``n_steps + 1``,
+        where ``n_steps`` is ``duration / step`` floored, or rounded up to
+        the next whole number when that fits within rounding error.
         ``times[0] = 0`` and ``currents[0] = initial_current``.
 
     Raises:
@@ -107,7 +114,18 @@ def simulate_euler(
     if duration <= 0:
         raise ValueError("duration must be positive")
 
-    n_steps = int(round(duration / step))
+    # Number of steps: round duration/step *down* so the end time never
+    # runs past duration (e.g. 0.005/0.0003 → 16 steps ending at 0.0048,
+    # not 17 ending at 0.0051). But when duration is a multiple of step up
+    # to floating-point rounding error (0.3/0.1 == 2.9999999999999996,
+    # 0.7/0.1 == 6.999999999999999), add the extra step back so the
+    # simulation ends exactly at duration. The relative tolerance covers
+    # the division and multiplication rounding with room to spare while
+    # staying far below any genuine fractional part.
+    rel_tol = 1e-9
+    n_steps = int(duration / step)
+    if (n_steps + 1) * step <= duration * (1.0 + rel_tol):
+        n_steps += 1
     # Build the time axis from the step count (avoids drift from repeated
     # addition of the step size in floating point).
     times = np.linspace(0.0, n_steps * step, n_steps + 1)
