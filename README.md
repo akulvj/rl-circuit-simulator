@@ -125,14 +125,21 @@ More runnable examples: `bash examples/demo.sh`
 
 ```bash
 # build
-docker build -t rl-circuit-simulator .
+docker build -t rl_circuit_simulator .
 
-# run (no display needed — plots are written as files)
-docker run --rm rl-circuit-simulator ohm -v 9 -r 100
-docker run --rm rl-circuit-simulator rl -v 9 -r 100 -l 0.1 --duration 0.005
+# run a file-driven simulation (input JSON in, result files out);
+# --user keeps the outputs writable by your own account
+docker run --rm --user "$(id -u):$(id -g)" \
+    -v "$(pwd)/examples/circuits:/input:ro" \
+    -v "$(pwd)/results:/results" \
+    rl_circuit_simulator run /input/rl_charging.json --out-dir /results
+
+# quick one-liners (no display needed — plots are written as files)
+docker run --rm rl_circuit_simulator ohm -v 9 -r 100
+docker run --rm rl_circuit_simulator rl -v 9 -r 100 -l 0.1 --duration 0.005
 
 # mount your folder so plots land on your machine
-docker run --rm -v "$(pwd)/plots:/plots" rl-circuit-simulator \
+docker run --rm -v "$(pwd)/plots:/plots" rl_circuit_simulator \
     rl -v 9 -r 100 -l 0.1 --duration 0.005 --plot /plots/rl.png
 ```
 
