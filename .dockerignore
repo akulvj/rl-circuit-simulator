@@ -1,0 +1,16 @@
+# Keep the Docker image small and builds reproducible.
+# (README.md and pyproject.toml must NOT be ignored — pip install needs them.)
+.git/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+plots/
+results/
+tests/
+examples/
+PLAN.md
+Dockerfile
+.dockerignore

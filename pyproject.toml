@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rl-circuit-simulator"
+version = "0.1.0"
+description = "A tiny, learning-first RL circuit simulator (CLI)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+rl-circuit-simulator = "rl_circuit_simulator.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rl_circuit_simulator*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

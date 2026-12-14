@@ -1,0 +1,14 @@
+{
+  "name": "rl-decay",
+  "circuit": {
+    "type": "rl",
+    "voltage_v": 0.0,
+    "resistance_ohm": 100.0,
+    "inductance_h": 0.1,
+    "initial_current_a": 0.5
+  },
+  "simulation": {
+    "duration_s": 0.005,
+    "step_s": 0.00001
+  }
+}
