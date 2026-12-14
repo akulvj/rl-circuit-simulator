@@ -95,8 +95,13 @@ def simulate_euler(
         ``times[0] = 0`` and ``currents[0] = initial_current``.
 
     Raises:
-        ValueError: if ``duration`` or ``step`` is not positive.
+        ValueError: if ``resistance``, ``inductance``, ``duration`` or
+            ``step`` is not positive.
     """
+    if resistance <= 0:
+        raise ValueError("resistance must be positive")
+    if inductance <= 0:
+        raise ValueError("inductance must be positive")
     if step <= 0:
         raise ValueError("step must be positive")
     if duration <= 0:

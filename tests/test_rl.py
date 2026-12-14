@@ -86,3 +86,17 @@ def test_invalid_steps_rejected():
         simulate_euler(V, R, L, 0.001, 0)
     with pytest.raises(ValueError):
         simulate_euler(V, R, L, 0, 1e-5)
+
+
+def test_invalid_resistance_rejected():
+    with pytest.raises(ValueError):
+        simulate_euler(V, 0, L, 0.001, 1e-5)
+    with pytest.raises(ValueError):
+        simulate_euler(V, -R, L, 0.001, 1e-5)
+
+
+def test_invalid_inductance_rejected():
+    with pytest.raises(ValueError):
+        simulate_euler(V, R, 0, 0.001, 1e-5)
+    with pytest.raises(ValueError):
+        simulate_euler(V, R, -L, 0.001, 1e-5)
